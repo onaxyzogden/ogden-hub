@@ -10,3 +10,6 @@ graphify-out
 wrangler.jsonc
 node_modules
 .wrangler
+worker
+tests
+package.json

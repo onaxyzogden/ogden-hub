@@ -419,6 +419,36 @@ const form      = document.getElementById('mt-form');
 const submitBtn = document.getElementById('submit-btn');
 const successEl = document.getElementById('success-state');
 
+// Send to the site's own form route (worker/index.js). "Received" shows only after a confirmed send;
+// otherwise the form keeps the visitor's answers and offers a way to write instead.
+const submitLabel = submitBtn.innerHTML;
+async function sendConnect(payload) {
+  const trap = form.querySelector('[name="_trap"]');
+  payload._trap = trap ? trap.value : '';
+  try {
+    const res = await fetch('/api/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return res.ok;
+  } catch (_) { return false; }
+}
+function showSendFailure() {
+  submitBtn.disabled = false;
+  submitBtn.innerHTML = submitLabel;
+  let note = document.getElementById('send-failure');
+  if (!note) {
+    note = document.createElement('p');
+    note.id = 'send-failure';
+    note.setAttribute('role', 'alert');
+    note.style.cssText = 'margin:1.25rem auto 0;max-width:32rem;text-align:center;font-size:.95rem;line-height:1.6;color:var(--gold-lt,#cca866);';
+    submitBtn.insertAdjacentElement('afterend', note);
+  }
+  note.innerHTML = 'That didn’t go through. Please try again, or write to ' +
+    '<a href="mailto:hello@connectionbeforedirection.ca" style="color:inherit;text-decoration:underline;">hello@connectionbeforedirection.ca</a>';
+}
+
 form.addEventListener('submit', async function(e) {
   e.preventDefault();
 
@@ -445,14 +475,7 @@ form.addEventListener('submit', async function(e) {
     family:      document.getElementById('family-value').value,
   };
 
-  try {
-    await fetch('https://script.google.com/macros/s/AKfycby009FtnfFP43wcbCw0BA8vkvL6qyOokrrOx3XqNvkZxaAqw1BmmvtJQqsvLvObFr6v/exec', {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(payload),
-      mode: 'no-cors'
-    });
-  } catch(_) {}
+  if (!(await sendConnect(payload))) { showSendFailure(); return; }
 
   // Fade out form, show success
   form.style.transition = 'opacity .4s ease';
