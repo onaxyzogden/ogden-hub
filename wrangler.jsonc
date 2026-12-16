@@ -1,0 +1,15 @@
+// Deploy config only; never served (listed in .assetsignore).
+// The OGDEN site (formerly bismillah.ogden.ag on GitHub Pages) as static assets on the
+// Common Ground Cloudflare account. No Worker script: every path is a file in this repo.
+{
+  "name": "ogden-hub",
+  "compatibility_date": "2026-12-01",
+  // No workers.dev URL; the site answers only on its custom domain.
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "bismillah.connectionbeforedirection.ca", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "."
+  }
+}
