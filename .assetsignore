@@ -1,0 +1,12 @@
+# Files in this repo that are never served (internal notes, tooling output, deploy config)
+.git
+.github
+.gitignore
+.assetsignore
+CNAME
+CONTEXT.md
+OGDEN WEBSITE
+graphify-out
+wrangler.jsonc
+node_modules
+.wrangler
